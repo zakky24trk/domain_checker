@@ -1,6 +1,6 @@
-
 import requests
-
+import requests
+import re
 
 # IPv4
 def get_ipv4(domain):
@@ -60,6 +60,10 @@ def get_ipv6(domain):
 def main():
     domain = input("Masukkan domain: ").strip()
 
+    if not is_valid_domain(domain):
+        print("Domain tidak valid!")
+        return
+
     ipv4 = get_ipv4(domain)
     ipv6 = get_ipv6(domain)
 
@@ -88,6 +92,12 @@ def main():
     else:
         print("Domain tidak memiliki alamat IPv6.")
 
+
+# Input Validation
+def is_valid_domain(domain):
+    pattern = r"^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$"
+
+    return re.match(pattern, domain) is not None
 
 if __name__ == "__main__":
     main()
