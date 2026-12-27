@@ -1,6 +1,9 @@
-import requests
-import requests
 import re
+from datetime import datetime
+
+import requests
+from rich.console import Console
+from rich.table import Table
 
 # IPv4
 def get_ipv4(domain):
@@ -56,7 +59,22 @@ def get_ipv6(domain):
         return None
 
 
-# Main program
+def show_table(domain, ipv4, ipv6):
+    table = Table(title=f"Hasil pencarian: {domain}", show_lines=True)
+    table.add_column("Jenis", style="cyan")
+    table.add_column("Alamat", style="green")
+    table.add_row("IPv4", "\n".join(ipv4) or "Tidak ditemukan")
+    table.add_row("IPv6", "\n".join(ipv6) or "Tidak ditemukan")
+    table.add_row("Dukungan IPv6", "Ya" if ipv6 else "Tidak")
+    Console().print(table)
+
+
+def save_log(domain, ipv4, ipv6, path="lookup.log"):
+    waktu = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(f"{waktu} | {domain} | IPv4: {ipv4} | IPv6: {ipv6}\n")
+
+
 def main():
     domain = input("Masukkan domain: ").strip()
 
@@ -70,28 +88,8 @@ def main():
     if ipv4 is None or ipv6 is None:
         return
 
-    print("\nHasil pencarian:")
-
-    print("\nIPv4:")
-    if ipv4:
-        for address in ipv4:
-            print(address)
-    else:
-        print("Tidak ditemukan alamat IPv4.")
-
-    print("\nIPv6:")
-    if ipv6:
-        for address in ipv6:
-            print(address)
-    else:
-        print("Tidak ditemukan alamat IPv6.")
-
-    print("\nStatus IPv6:")
-    if ipv6:
-        print("Domain mendukung IPv6.")
-    else:
-        print("Domain tidak memiliki alamat IPv6.")
-
+    show_table(domain, ipv4, ipv6)
+    save_log(domain, ipv4, ipv6)
 
 # Input Validation
 def is_valid_domain(domain):
